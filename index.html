@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Koushki Year Plan</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Segoe UI',Arial,sans-serif;background:#F5F5F5;color:#111;line-height:1.4;}
+
+#modebar{display:flex;position:sticky;top:0;z-index:30;}
+#modebar button{flex:1;border:none;padding:16px;font-size:0.95rem;font-weight:800;cursor:pointer;color:#FFF;opacity:0.55;}
+#modebar button.mact{opacity:1;}
+#mb-plan{background:#111;}
+#mb-shop{background:#1B5E20;}
+#mb-cal{background:#0D47A1;}
+
+#view-plan,#view-shop,#view-cal{display:none;}
+.mshow{display:block !important;}
+
+#weeknav,#sweeknav{display:flex;background:#FFF;position:sticky;top:52px;z-index:20;box-shadow:0 2px 6px rgba(0,0,0,0.08);}
+.wknav{flex:1;border:none;background:none;padding:12px 4px;font-size:0.85rem;font-weight:800;color:#999;cursor:pointer;border-bottom:4px solid transparent;}
+.wknav.active{color:#111;border-bottom-color:#FF6D00;}
+#sweeknav .wknav.active{border-bottom-color:#1B5E20;}
+
+.weekpanel{display:none;}
+.weekpanel.active{display:block;}
+
+.daynav{display:flex;background:#FAFAFA;position:sticky;top:96px;z-index:15;overflow-x:auto;border-bottom:1px solid #eee;}
+.daynav button{flex:1;min-width:48px;border:none;background:none;padding:10px 4px;font-size:0.8rem;font-weight:700;color:#999;cursor:pointer;border-bottom:3px solid transparent;white-space:nowrap;}
+.daynav button.active{color:#111;border-bottom-color:#FF6D00;}
+.daynav button .t{display:block;font-size:0.55rem;color:#FF6D00;}
+
+.dayholder section{display:none;padding:12px 4vw 40px;max-width:640px;margin:0 auto;}
+.dayholder section.active{display:block;}
+
+.daylabel{font-size:0.95rem;font-weight:800;color:#E53935;margin:10px 0 4px;text-transform:uppercase;letter-spacing:0.03em;}
+.train{background:#FF6D00;color:#FFF;font-size:0.6rem;padding:2px 8px;border-radius:10px;margin-left:6px;}
+
+.meal{background:#FFF;border-radius:14px;margin:8px 0;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,0.07);border-left:8px solid;}
+.m-des{border-color:#FFB300;}
+.m-alm{border-color:#43A047;}
+.m-com{border-color:#E53935;}
+.m-mer{border-color:#43A047;}
+.m-cen{border-color:#1E88E5;}
+
+.mhead{display:flex;align-items:center;gap:8px;}
+.mico{font-size:1.4rem;}
+.mname{font-size:0.98rem;font-weight:800;}
+.mtime{font-size:0.65rem;color:#999;font-weight:700;text-transform:uppercase;margin-left:auto;white-space:nowrap;}
+
+.plates{display:grid;grid-template-columns:1fr 1fr;gap:5px;margin-top:8px;}
+.plate{border-radius:8px;padding:6px 9px;font-size:0.76rem;}
+.pl-a{background:#E3F2FD;} .pl-s{background:#FFF3E0;} .pl-d{background:#FFEBEE;} .pl-n{background:#E8F5E9;}
+.plate b{display:block;font-size:0.65rem;text-transform:uppercase;letter-spacing:0.02em;}
+.kc{float:right;font-weight:800;color:#FF6D00;}
+
+details{margin-top:8px;}
+summary{list-style:none;cursor:pointer;display:inline-block;background:#111;color:#FFF;font-size:0.68rem;font-weight:800;padding:5px 12px;border-radius:20px;user-select:none;}
+summary::before{content:"⇄ ";}
+details[open] summary{background:#1E88E5;}
+details p{margin-top:6px;background:#E3F2FD;border-radius:8px;padding:8px 10px;font-size:0.8rem;}
+
+.safety{background:#FFF;border-radius:14px;padding:14px;margin:10px 4vw;box-shadow:0 1px 4px rgba(0,0,0,0.07);max-width:640px;margin-left:auto;margin-right:auto;}
+.safety h3{font-size:0.92rem;margin-bottom:8px;}
+.safety li{margin-left:18px;margin-bottom:5px;font-size:0.83rem;}
+
+/* SHOPPING */
+#view-shop{padding-bottom:40px;}
+#progress{font-size:0.8rem;background:#1B5E20;color:#FFF;padding:8px 16px;font-weight:800;text-align:center;}
+.group{background:#FFF;border-radius:14px;margin:10px 4vw;padding:12px 14px;box-shadow:0 1px 4px rgba(0,0,0,0.07);max-width:640px;margin-left:auto;margin-right:auto;}
+.group h3{font-size:0.88rem;margin-bottom:6px;display:flex;align-items:center;gap:8px;}
+.group h3 .gi{font-size:1.2rem;}
+label{display:flex;align-items:center;gap:9px;padding:6px 4px;border-bottom:1px solid #F0F0F0;cursor:pointer;font-size:0.85rem;}
+label:last-child{border-bottom:none;}
+input[type=checkbox]{width:20px;height:20px;accent-color:#1B5E20;flex-shrink:0;}
+input:checked + span{text-decoration:line-through;color:#999;}
+
+/* CALENDAR */
+#view-cal{padding:14px 4vw 40px;max-width:640px;margin:0 auto;}
+#view-cal h3{font-size:0.9rem;margin:18px 0 8px;color:#0D47A1;}
+#view-cal table{width:100%;border-collapse:collapse;background:#FFF;border-radius:10px;overflow:hidden;box-shadow:0 1px 4px rgba(0,0,0,0.07);}
+#view-cal td{padding:9px 12px;font-size:0.85rem;border-bottom:1px solid #F0F0F0;}
+#view-cal tr.today td{background:#FFF3E0;font-weight:800;}
+#view-cal tr.calrow{cursor:pointer;}
+#view-cal tr.calrow:hover td{background:#F0F4FF;}
+.wpill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.72rem;font-weight:800;color:#FFF;}
+.w1{background:#E53935;} .w2{background:#FF6D00;} .w3{background:#1B5E20;} .w4{background:#0D47A1;}
+.note{background:#FFFEF0;border-left:5px solid #FF6D00;padding:12px 14px;border-radius:6px;font-size:0.85rem;margin-bottom:6px;}
+</style>
+</head>
+<body>
+
+<div id="modebar">
+  <button id="mb-plan" class="mact">🍽️ MEALS</button>
+  <button id="mb-shop">🛒 SHOPPING</button>
+  <button id="mb-cal">📅 CALENDAR</button>
+</div>
+
+<div id="view-plan" class="mshow">
+  <nav id="weeknav"><button class="wknav active" data-week="1">Week 1</button><button class="wknav " data-week="2">Week 2</button><button class="wknav " data-week="3">Week 3</button><button class="wknav " data-week="4">Week 4</button><button class="wknav" data-week="safety">⚠️</button></nav>
+  
+<div class="weekpanel active" id="week1">
+  <nav class="daynav"><button data-w="1" data-tab="w1d0" class="active">Sun</button><button data-w="1" data-tab="w1d1" class="">Mon <span class='t'>GYM</span></button><button data-w="1" data-tab="w1d2" class="">Tue</button><button data-w="1" data-tab="w1d3" class="">Wed <span class='t'>GYM</span></button><button data-w="1" data-tab="w1d4" class="">Thu</button><button data-w="1" data-tab="w1d5" class="">Fri <span class='t'>GYM</span></button><button data-w="1" data-tab="w1d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="w1d0" class="active">
+  <div class="daylabel">Sun</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Crêpes + fruit + yogurt</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt + banana <span class="kc">600</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + yogurt + fruit <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1–2, fruit she picks</div><div class="plate pl-n"><b>Nilu</b>½ in strips + banana</div></div>
+    <details><summary>swap</summary><p>🥞 Cottage cheese pancakes: blend cottage cheese + eggs + oats. 10 min, protein bomb, soft for Nilu</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>1 fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 walnuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft fruit only 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Whole-grain toast + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🥗</span><span class="mname">Tuna-egg-potato salad + white beans</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 tuna + 2 egg + beans <span class="kc">700</span></div><div class="plate pl-s"><b>Saioa</b>1 tuna + 1 egg + beans <span class="kc">530</span></div><div class="plate pl-d"><b>Darya</b>components separate</div><div class="plate pl-n"><b>Nilu</b>all mashed together</div></div>
+    <details><summary>swap</summary><p>🥗 Chickpea salad (feta/tomato/mint) + boiled egg for Alireza</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍎</span><span class="mname">Yogurt + apple</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + apple <span class="kc">220</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>natural yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese (requesón) + fruit — like yogurt, more protein, less sour</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍲</span><span class="mname">Lentil soup + bread</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">480</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">400</span></div><div class="plate pl-d"><b>Darya</b>small bowl + bread</div><div class="plate pl-n"><b>Nilu</b>blended, no salt</div></div>
+    <details><summary>swap</summary><p>🍲 Vainas soup + boiled egg</p></details>
+  </div>
+</section>
+<section id="w1d1" class="">
+  <div class="daylabel">Mon <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥣</span><span class="mname">Oatmeal + banana + apple</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g oats + fruit <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>60g oats + fruit <span class="kc">420</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>soft oats + mashed banana</div></div>
+    <details><summary>swap</summary><p>🥣 Overnight oats in orange juice (soak the night before!)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Fruit + almonds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 10 almonds <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 6 almonds <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed almonds</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍛</span><span class="mname">Lentils + rice + meat + Shirazi salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>full plate + 100g meat <span class="kc">750</span></div><div class="plate pl-s"><b>Saioa</b>less rice + meat <span class="kc">580</span></div><div class="plate pl-d"><b>Darya</b>mixed, meat cut small</div><div class="plate pl-n"><b>Nilu</b>lentils+rice mashed 💪iron</div></div>
+    <details><summary>swap</summary><p>🍛 Lentil-lentil with veg mix (carrot-onion-leek-potato)</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + dates</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + 2 dates <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + 1–2 dates <span class="kc">190</span></div><div class="plate pl-d"><b>Darya</b>yogurt + ½ date chopped</div><div class="plate pl-n"><b>Nilu</b>yogurt + fruit 🚫dates</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🫘</span><span class="mname">Chickpea-spinach + bread</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big + olive oil <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>normal <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small + bread to dip</div><div class="plate pl-n"><b>Nilu</b>mashed, spinach fine</div></div>
+    <details><summary>swap</summary><p>🍆 Mirza ghasemi + bread</p></details>
+  </div>
+</section>
+<section id="w1d2" class="">
+  <div class="daylabel">Tue</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg + ½ avo <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk on soft bread</div></div>
+    <details><summary>swap</summary><p>🧀 Same toast + layer of cottage cheese under the avocado</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Melon/watermelon + seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + pumpkin seeds <span class="kc">180</span></div><div class="plate pl-s"><b>Saioa</b>bowl + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>cubes</div><div class="plate pl-n"><b>Nilu</b>small soft cubes 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍌 Banana + raisins (chopped Darya, 🚫 Nilu)</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">Vainas + merluza + potato</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g hake <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>150g hake <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>flaked ⚠️bones</div><div class="plate pl-n"><b>Nilu</b>double-flaked + mash</div></div>
+    <details><summary>swap</summary><p>🐟 Vainas + lubina</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥪</span><span class="mname">Bread + fresh cheese + tomato</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bocadillito + olive oil <span class="kc">250</span></div><div class="plate pl-s"><b>Saioa</b>small bocadillito <span class="kc">200</span></div><div class="plate pl-d"><b>Darya</b>half, in triangles</div><div class="plate pl-n"><b>Nilu</b>soft bread + cheese</div></div>
+    <details><summary>swap</summary><p>🥒 Cucumber rounds topped with cottage cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍆</span><span class="mname">Mirza ghasemi + bread</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big + 1 extra egg + walnuts <span class="kc">620</span></div><div class="plate pl-s"><b>Saioa</b>normal + yogurt <span class="kc">480</span></div><div class="plate pl-d"><b>Darya</b>spread on bread</div><div class="plate pl-n"><b>Nilu</b>mashed spoonfuls</div></div>
+    <details><summary>swap</summary><p>🍳 Green pea + jamón + egg + corn</p></details>
+  </div>
+</section>
+<section id="w1d3" class="">
+  <div class="daylabel">Wed <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Overnight oats (OJ) + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g + Greek yogurt <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>extra-soft + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🥣 Regular oatmeal + milk + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + dried apricots</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>apple + 3 apricots <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 2 apricots <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit + 1 chopped</div><div class="plate pl-n"><b>Nilu</b>fresh soft fruit only</div></div>
+    <details><summary>swap</summary><p>🥛 Yogurt + crushed walnuts</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🌯</span><span class="mname">Dolme acelga + yogurt</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>4–5 dolme + yogurt <span class="kc">650</span></div><div class="plate pl-s"><b>Saioa</b>3–4 + yogurt <span class="kc">520</span></div><div class="plate pl-d"><b>Darya</b>2, unwrapped + chopped</div><div class="plate pl-n"><b>Nilu</b>filling mashed, no leaf</div></div>
+    <details><summary>swap</summary><p>🥕 Havij Polo + chicken (then swap Fri lunch)</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Banana + nut butter</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>banana + 1 tbsp <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>banana + thin spread <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>slices, thin spread</div><div class="plate pl-n"><b>Nilu</b>very thin layer only ⚠️</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + fresh cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍳</span><span class="mname">Caballa omelette + oven veg</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3-egg + bread <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>2-egg + veg <span class="kc">470</span></div><div class="plate pl-d"><b>Darya</b>small wedge + veg</div><div class="plate pl-n"><b>Nilu</b>soft scrambled, no salt</div></div>
+    <details><summary>swap</summary><p>🧀 Same omelette + 2 spoons cottage cheese stirred in</p></details>
+  </div>
+</section>
+<section id="w1d4" class="">
+  <div class="daylabel">Thu</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + oats + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>70g oats + Greek yogurt <span class="kc">500</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>yogurt bowl + fruit</div><div class="plate pl-n"><b>Nilu</b>full-fat yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🥑 Avocado egg toast</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍐</span><span class="mname">Pear + pumpkin seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>pear + handful seeds <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit, seeds if chews well</div><div class="plate pl-n"><b>Nilu</b>soft pear 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍜</span><span class="mname">Bacalau soup + bread</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl, extra cod <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>bowl <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>cooled, cod flaked</div><div class="plate pl-n"><b>Nilu</b>blended ⚠️debone</div></div>
+    <details><summary>swap</summary><p>🎃 Pumpkin soup + seeds + fresh cheese</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍇</span><span class="mname">Yogurt + grapes</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + grapes <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>grapes halved lengthwise</div><div class="plate pl-n"><b>Nilu</b>grapes quartered ⚠️</div></div>
+    <details><summary>swap</summary><p>🍪 Banana-oat cookies (mashed banana + oats, 20min 180°C)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍋</span><span class="mname">Turkey lemon + couscous + zucchini</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>150g turkey <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>120g turkey <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>strips + couscous</div><div class="plate pl-n"><b>Nilu</b>shredded fine + broth</div></div>
+    <details><summary>swap</summary><p>🍝 Pasta + cottage-carrot sauce: blend cottage cheese + steamed carrots</p></details>
+  </div>
+</section>
+<section id="w1d5" class="">
+  <div class="daylabel">Fri <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk</div></div>
+    <details><summary>swap</summary><p>🥣 Oatmeal + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍈 Melon + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🥕</span><span class="mname">Havij Polo + chicken + yogurt</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>rice + 150g chicken <span class="kc">700</span></div><div class="plate pl-s"><b>Saioa</b>less rice + chicken <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>sweet rice + shredded 👑</div><div class="plate pl-n"><b>Nilu</b>soft rice + fine chicken</div></div>
+    <details><summary>swap</summary><p>🍲 Ashe delako (meat+potato+white beans)</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Yogurt + banana</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + banana <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Dried fruit + almonds (adults + Darya adapted)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🌮</span><span class="mname">Tako</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3, extra meat <span class="kc">650</span></div><div class="plate pl-s"><b>Saioa</b>2 with fillings <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1, she builds it</div><div class="plate pl-n"><b>Nilu</b>deconstructed: tortilla+mince+hummus</div></div>
+    <details><summary>swap</summary><p>🍔 Hamburguesa + avocado + salad</p></details>
+  </div>
+</section>
+<section id="w1d6" class="">
+  <div class="daylabel">Sat</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Pancakes + honey + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + fruit <span class="kc">540</span></div><div class="plate pl-d"><b>Darya</b>1–2, light honey</div><div class="plate pl-n"><b>Nilu</b>½ in strips, tiny honey</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese pancakes (cottage cheese + eggs + oats, blended)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Watermelon + mixed nuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + nuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>bowl + nuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>cubes + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft cubes 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🥒 Toast + hummus + cucumber sticks</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍗</span><span class="mname">Iranian chicken + rice + salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g chicken <span class="kc">680</span></div><div class="plate pl-s"><b>Saioa</b>150g chicken <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>pieces + rice</div><div class="plate pl-n"><b>Nilu</b>shredded + soft rice + yogurt</div></div>
+    <details><summary>swap</summary><p>🧆 Albóndigas</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍪</span><span class="mname">Fruit + yogurt / homemade cookie</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>yogurt + fruit <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>same <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>1–2 banana-oat cookies 🎉</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Persian dried-fruit board: dates, apricots, walnuts</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">SALMON + broccoli-zucchini purée</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>180g fillet + bread <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>140g fillet <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>small piece, flaked</div><div class="plate pl-n"><b>Nilu</b>flaked + purée 🧠omega-3</div></div>
+    <details><summary>swap</summary><p>🍕 Home pizza — move salmon to Sunday that week</p></details>
+  </div>
+</section></div>
+</div>
+
+<div class="weekpanel " id="week2">
+  <nav class="daynav"><button data-w="2" data-tab="w2d0" class="active">Sun</button><button data-w="2" data-tab="w2d1" class="">Mon <span class='t'>GYM</span></button><button data-w="2" data-tab="w2d2" class="">Tue</button><button data-w="2" data-tab="w2d3" class="">Wed <span class='t'>GYM</span></button><button data-w="2" data-tab="w2d4" class="">Thu</button><button data-w="2" data-tab="w2d5" class="">Fri <span class='t'>GYM</span></button><button data-w="2" data-tab="w2d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="w2d0" class="active">
+  <div class="daylabel">Sun</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Crêpes + fruit + yogurt</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt + banana <span class="kc">600</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + yogurt + fruit <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1–2, fruit she picks</div><div class="plate pl-n"><b>Nilu</b>½ in strips + banana</div></div>
+    <details><summary>swap</summary><p>🥞 Cottage cheese pancakes: blend cottage cheese + eggs + oats. 10 min, protein bomb, soft for Nilu</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>1 fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 walnuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft fruit only 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Whole-grain toast + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🫘</span><span class="mname">Alubias blancas con verdura</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>beans mashed a little + veg</div><div class="plate pl-n"><b>Nilu</b>well mashed beans + soft veg</div></div>
+    <details><summary>swap</summary><p>🍲 Iranian soup with legumbres</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍎</span><span class="mname">Yogurt + apple</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + apple <span class="kc">220</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>natural yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese (requesón) + fruit — like yogurt, more protein, less sour</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Turkey avocado salad</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>150g turkey + avocado <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>120g turkey + avocado <span class="kc">420</span></div><div class="plate pl-d"><b>Darya</b>turkey strips + avocado chunks</div><div class="plate pl-n"><b>Nilu</b>shredded turkey + mashed avocado</div></div>
+    <details><summary>swap</summary><p>🥗 Menestra de verdura + boiled egg</p></details>
+  </div>
+</section>
+<section id="w2d1" class="">
+  <div class="daylabel">Mon <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥣</span><span class="mname">Oatmeal + banana + apple</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g oats + fruit <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>60g oats + fruit <span class="kc">420</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>soft oats + mashed banana</div></div>
+    <details><summary>swap</summary><p>🥣 Overnight oats in orange juice (soak the night before!)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Fruit + almonds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 10 almonds <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 6 almonds <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed almonds</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🥦</span><span class="mname">Menestra de verdura + chicken</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>veg stew + 150g chicken <span class="kc">700</span></div><div class="plate pl-s"><b>Saioa</b>stew + 120g chicken <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>veg + shredded chicken</div><div class="plate pl-n"><b>Nilu</b>veg mashed + fine chicken</div></div>
+    <details><summary>swap</summary><p>🍝 Lasaña (then dinner egg-only)</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + dates</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + 2 dates <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + 1–2 dates <span class="kc">190</span></div><div class="plate pl-d"><b>Darya</b>yogurt + ½ date chopped</div><div class="plate pl-n"><b>Nilu</b>yogurt + fruit 🚫dates</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🌽</span><span class="mname">Green pea + jamón + egg + corn</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big portion + bread <span class="kc">580</span></div><div class="plate pl-s"><b>Saioa</b>normal + bread <span class="kc">460</span></div><div class="plate pl-d"><b>Darya</b>peas+corn+egg, jamón chopped</div><div class="plate pl-n"><b>Nilu</b>peas mashed + yolk + corn off cob</div></div>
+    <details><summary>swap</summary><p>🧀 Same dish + spoon of cottage cheese stirred through</p></details>
+  </div>
+</section>
+<section id="w2d2" class="">
+  <div class="daylabel">Tue</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg + ½ avo <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk on soft bread</div></div>
+    <details><summary>swap</summary><p>🧀 Same toast + layer of cottage cheese under the avocado</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Melon/watermelon + seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + pumpkin seeds <span class="kc">180</span></div><div class="plate pl-s"><b>Saioa</b>bowl + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>cubes</div><div class="plate pl-n"><b>Nilu</b>small soft cubes 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍌 Banana + raisins (chopped Darya, 🚫 Nilu)</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">Verdura + merluza</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g hake + veg <span class="kc">530</span></div><div class="plate pl-s"><b>Saioa</b>150g hake + veg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>flaked hake ⚠️bones + veg</div><div class="plate pl-n"><b>Nilu</b>double-flaked + mashed veg</div></div>
+    <details><summary>swap</summary><p>🐟 Verdura + bacalau</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥪</span><span class="mname">Bread + fresh cheese + tomato</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bocadillito + olive oil <span class="kc">250</span></div><div class="plate pl-s"><b>Saioa</b>small bocadillito <span class="kc">200</span></div><div class="plate pl-d"><b>Darya</b>half, in triangles</div><div class="plate pl-n"><b>Nilu</b>soft bread + cheese</div></div>
+    <details><summary>swap</summary><p>🥒 Cucumber rounds topped with cottage cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍳</span><span class="mname">Tortilla de patata + salad</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>generous wedge + salad <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>wedge + salad <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small wedge, kid favourite</div><div class="plate pl-n"><b>Nilu</b>soft inner pieces, cut small</div></div>
+    <details><summary>swap</summary><p>🧀 Same tortilla + cottage cheese on the side</p></details>
+  </div>
+</section>
+<section id="w2d3" class="">
+  <div class="daylabel">Wed <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Overnight oats (OJ) + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g + Greek yogurt <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>extra-soft + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🥣 Regular oatmeal + milk + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + dried apricots</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>apple + 3 apricots <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 2 apricots <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit + 1 chopped</div><div class="plate pl-n"><b>Nilu</b>fresh soft fruit only</div></div>
+    <details><summary>swap</summary><p>🥛 Yogurt + crushed walnuts</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍲</span><span class="mname">Red lentil</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl + bread</div><div class="plate pl-n"><b>Nilu</b>blended smooth, unsalted</div></div>
+    <details><summary>swap</summary><p>🍲 Lentil-lentil</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Banana + nut butter</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>banana + 1 tbsp <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>banana + thin spread <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>slices, thin spread</div><div class="plate pl-n"><b>Nilu</b>very thin layer only ⚠️</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + fresh cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍔</span><span class="mname">Kotlet + avocado salad</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 kotlet + salad <span class="kc">620</span></div><div class="plate pl-s"><b>Saioa</b>1–2 kotlet + salad <span class="kc">480</span></div><div class="plate pl-d"><b>Darya</b>1 kotlet, cut small</div><div class="plate pl-n"><b>Nilu</b>kotlet crumbled + mashed avocado</div></div>
+    <details><summary>swap</summary><p>🍳 Caballa omelette + oven vegetables</p></details>
+  </div>
+</section>
+<section id="w2d4" class="">
+  <div class="daylabel">Thu</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + oats + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>70g oats + Greek yogurt <span class="kc">500</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>yogurt bowl + fruit</div><div class="plate pl-n"><b>Nilu</b>full-fat yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🥑 Avocado egg toast</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍐</span><span class="mname">Pear + pumpkin seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>pear + handful seeds <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit, seeds if chews well</div><div class="plate pl-n"><b>Nilu</b>soft pear 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍠</span><span class="mname">Sweet potato with beans</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big sweet potato + beans <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>sweet potato + beans <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>chunks + beans mashed</div><div class="plate pl-n"><b>Nilu</b>mashed sweet potato + beans mashed</div></div>
+    <details><summary>swap</summary><p>🫘 Chickpea salad (feta/chickpea/tomato/mint)</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍇</span><span class="mname">Yogurt + grapes</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + grapes <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>grapes halved lengthwise</div><div class="plate pl-n"><b>Nilu</b>grapes quartered ⚠️</div></div>
+    <details><summary>swap</summary><p>🍪 Banana-oat cookies (mashed banana + oats, 20min 180°C)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍋</span><span class="mname">Turkey with lemon + couscous</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>150g turkey + couscous <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>120g turkey <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>strips + couscous</div><div class="plate pl-n"><b>Nilu</b>shredded + soft couscous</div></div>
+    <details><summary>swap</summary><p>🍝 Pasta + cottage-carrot sauce</p></details>
+  </div>
+</section>
+<section id="w2d5" class="">
+  <div class="daylabel">Fri <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk</div></div>
+    <details><summary>swap</summary><p>🥣 Oatmeal + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍈 Melon + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍗</span><span class="mname">Chicken wing + salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3–4 wings + salad <span class="kc">650</span></div><div class="plate pl-s"><b>Saioa</b>2–3 wings + salad <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>wing meat off bone + salad</div><div class="plate pl-n"><b>Nilu</b>shredded wing meat + soft salad</div></div>
+    <details><summary>swap</summary><p>🥕 Havij Polo + chicken</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Yogurt + banana</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + banana <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Dried fruit + almonds (adults + Darya adapted)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🧆</span><span class="mname">Albóndigas</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>6–7 meatballs + bread <span class="kc">620</span></div><div class="plate pl-s"><b>Saioa</b>5 meatballs + bread <span class="kc">480</span></div><div class="plate pl-d"><b>Darya</b>3 meatballs, cut small</div><div class="plate pl-n"><b>Nilu</b>mashed meatball + softened bread</div></div>
+    <details><summary>swap</summary><p>🌮 Tako</p></details>
+  </div>
+</section>
+<section id="w2d6" class="">
+  <div class="daylabel">Sat</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Pancakes + honey + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + fruit <span class="kc">540</span></div><div class="plate pl-d"><b>Darya</b>1–2, light honey</div><div class="plate pl-n"><b>Nilu</b>½ in strips, tiny honey</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese pancakes (cottage cheese + eggs + oats, blended)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Watermelon + mixed nuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + nuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>bowl + nuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>cubes + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft cubes 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🥒 Toast + hummus + cucumber sticks</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍲</span><span class="mname">Pisto + egg</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big pisto + 1–2 eggs <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>pisto + 1 egg <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>pisto mashed + egg</div><div class="plate pl-n"><b>Nilu</b>pisto well mashed + soft egg</div></div>
+    <details><summary>swap</summary><p>🍗 Iranian chicken with rice</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍪</span><span class="mname">Fruit + yogurt / homemade cookie</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>yogurt + fruit <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>same <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>1–2 banana-oat cookies 🎉</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Persian dried-fruit board: dates, apricots, walnuts</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">SALMON + roasted vegetables</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>180g fillet + veg <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>140g fillet + veg <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>small fillet piece, flaked</div><div class="plate pl-n"><b>Nilu</b>flaked salmon + soft roasted veg</div></div>
+    <details><summary>swap</summary><p>🍕 Home pizza — move salmon to Sunday that week</p></details>
+  </div>
+</section></div>
+</div>
+
+<div class="weekpanel " id="week3">
+  <nav class="daynav"><button data-w="3" data-tab="w3d0" class="active">Sun</button><button data-w="3" data-tab="w3d1" class="">Mon <span class='t'>GYM</span></button><button data-w="3" data-tab="w3d2" class="">Tue</button><button data-w="3" data-tab="w3d3" class="">Wed <span class='t'>GYM</span></button><button data-w="3" data-tab="w3d4" class="">Thu</button><button data-w="3" data-tab="w3d5" class="">Fri <span class='t'>GYM</span></button><button data-w="3" data-tab="w3d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="w3d0" class="active">
+  <div class="daylabel">Sun</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Crêpes + fruit + yogurt</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt + banana <span class="kc">600</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + yogurt + fruit <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1–2, fruit she picks</div><div class="plate pl-n"><b>Nilu</b>½ in strips + banana</div></div>
+    <details><summary>swap</summary><p>🥞 Cottage cheese pancakes: blend cottage cheese + eggs + oats. 10 min, protein bomb, soft for Nilu</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>1 fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 walnuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft fruit only 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Whole-grain toast + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🫘</span><span class="mname">Cheakpea salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>chickpeas mashed a little + veg</div><div class="plate pl-n"><b>Nilu</b>chickpeas mashed/halved + soft veg</div></div>
+    <details><summary>swap</summary><p>🥗 Tuna-egg-potato salad + white beans</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍎</span><span class="mname">Yogurt + apple</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + apple <span class="kc">220</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>natural yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese (requesón) + fruit — like yogurt, more protein, less sour</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍲</span><span class="mname">Ashe delako (meat+potato+white beans)</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl + bread</div><div class="plate pl-n"><b>Nilu</b>blended smooth, unsalted</div></div>
+    <details><summary>swap</summary><p>🍲 Lentil soup + bread</p></details>
+  </div>
+</section>
+<section id="w3d1" class="">
+  <div class="daylabel">Mon <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥣</span><span class="mname">Oatmeal + banana + apple</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g oats + fruit <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>60g oats + fruit <span class="kc">420</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>soft oats + mashed banana</div></div>
+    <details><summary>swap</summary><p>🥣 Overnight oats in orange juice (soak the night before!)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Fruit + almonds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 10 almonds <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 6 almonds <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed almonds</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍔</span><span class="mname">Burger + salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>1 burger + big salad <span class="kc">700</span></div><div class="plate pl-s"><b>Saioa</b>1 burger + salad <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>patty cut small + salad</div><div class="plate pl-n"><b>Nilu</b>crumbled patty + soft salad</div></div>
+    <details><summary>swap</summary><p>🍝 Lasaña</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + dates</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + 2 dates <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + 1–2 dates <span class="kc">190</span></div><div class="plate pl-d"><b>Darya</b>yogurt + ½ date chopped</div><div class="plate pl-n"><b>Nilu</b>yogurt + fruit 🚫dates</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🥬</span><span class="mname">Crema de espinacas + egg</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + 1–2 eggs <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>bowl + 1 egg <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl + egg</div><div class="plate pl-n"><b>Nilu</b>blended smooth + soft egg</div></div>
+    <details><summary>swap</summary><p>🍆 Mirza ghasemi + bread</p></details>
+  </div>
+</section>
+<section id="w3d2" class="">
+  <div class="daylabel">Tue</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg + ½ avo <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk on soft bread</div></div>
+    <details><summary>swap</summary><p>🧀 Same toast + layer of cottage cheese under the avocado</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Melon/watermelon + seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + pumpkin seeds <span class="kc">180</span></div><div class="plate pl-s"><b>Saioa</b>bowl + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>cubes</div><div class="plate pl-n"><b>Nilu</b>small soft cubes 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍌 Banana + raisins (chopped Darya, 🚫 Nilu)</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">Vainas + lubina</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g lubina + vainas <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>150g lubina + vainas <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>flaked ⚠️bones + beans cut small</div><div class="plate pl-n"><b>Nilu</b>double-flaked + soft beans halved</div></div>
+    <details><summary>swap</summary><p>🐟 Vainas + merluza</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥪</span><span class="mname">Bread + fresh cheese + tomato</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bocadillito + olive oil <span class="kc">250</span></div><div class="plate pl-s"><b>Saioa</b>small bocadillito <span class="kc">200</span></div><div class="plate pl-d"><b>Darya</b>half, in triangles</div><div class="plate pl-n"><b>Nilu</b>soft bread + cheese</div></div>
+    <details><summary>swap</summary><p>🥒 Cucumber rounds topped with cottage cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🫘</span><span class="mname">Chickpea-spinach + bread</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big + olive oil <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>normal <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small + bread to dip</div><div class="plate pl-n"><b>Nilu</b>chickpeas mashed, spinach fine</div></div>
+    <details><summary>swap</summary><p>🍳 Tortilla de patata + salad</p></details>
+  </div>
+</section>
+<section id="w3d3" class="">
+  <div class="daylabel">Wed <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Overnight oats (OJ) + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g + Greek yogurt <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>extra-soft + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🥣 Regular oatmeal + milk + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + dried apricots</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>apple + 3 apricots <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 2 apricots <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit + 1 chopped</div><div class="plate pl-n"><b>Nilu</b>fresh soft fruit only</div></div>
+    <details><summary>swap</summary><p>🥛 Yogurt + crushed walnuts</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍝</span><span class="mname">Lasaña</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>generous portion + salad <span class="kc">700</span></div><div class="plate pl-s"><b>Saioa</b>normal portion + salad <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>small portion, cut small</div><div class="plate pl-n"><b>Nilu</b>sauce+pasta mashed together</div></div>
+    <details><summary>swap</summary><p>🌯 Dolme acelga + yogurt</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Banana + nut butter</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>banana + 1 tbsp <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>banana + thin spread <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>slices, thin spread</div><div class="plate pl-n"><b>Nilu</b>very thin layer only ⚠️</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + fresh cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍳</span><span class="mname">Caballa omelette + oven veg</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3-egg + bread <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>2-egg + veg <span class="kc">470</span></div><div class="plate pl-d"><b>Darya</b>small wedge + veg</div><div class="plate pl-n"><b>Nilu</b>soft scrambled, no salt</div></div>
+    <details><summary>swap</summary><p>🧀 Same omelette + cottage cheese stirred in</p></details>
+  </div>
+</section>
+<section id="w3d4" class="">
+  <div class="daylabel">Thu</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + oats + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>70g oats + Greek yogurt <span class="kc">500</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>yogurt bowl + fruit</div><div class="plate pl-n"><b>Nilu</b>full-fat yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🥑 Avocado egg toast</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍐</span><span class="mname">Pear + pumpkin seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>pear + handful seeds <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit, seeds if chews well</div><div class="plate pl-n"><b>Nilu</b>soft pear 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🥬</span><span class="mname">Cardo + lomo de cerdo</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>veg + 150g pork loin <span class="kc">600</span></div><div class="plate pl-s"><b>Saioa</b>veg + 120g pork <span class="kc">480</span></div><div class="plate pl-d"><b>Darya</b>veg mashed + pork cut small</div><div class="plate pl-n"><b>Nilu</b>veg mashed + pork shredded fine</div></div>
+    <details><summary>swap</summary><p>🍠 Sweet potato with beans</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍇</span><span class="mname">Yogurt + grapes</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + grapes <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>grapes halved lengthwise</div><div class="plate pl-n"><b>Nilu</b>grapes quartered ⚠️</div></div>
+    <details><summary>swap</summary><p>🍪 Banana-oat cookies (mashed banana + oats, 20min 180°C)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🌽</span><span class="mname">Green pea soup + corn</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">500</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">410</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>blended, unsalted</div></div>
+    <details><summary>swap</summary><p>🍋 Turkey with lemon + couscous</p></details>
+  </div>
+</section>
+<section id="w3d5" class="">
+  <div class="daylabel">Fri <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk</div></div>
+    <details><summary>swap</summary><p>🥣 Oatmeal + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍈 Melon + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🎃</span><span class="mname">Pumpkin soup + seeds + fresh cheese</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + cheese + bread <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>bowl + cheese + bread <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>small bowl + cheese</div><div class="plate pl-n"><b>Nilu</b>blended smooth, no salt</div></div>
+    <details><summary>swap</summary><p>🍲 Red lentil</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Yogurt + banana</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + banana <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Dried fruit + almonds (adults + Darya adapted)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🌮</span><span class="mname">Tako</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3, extra meat <span class="kc">650</span></div><div class="plate pl-s"><b>Saioa</b>2 with fillings <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1, she builds it</div><div class="plate pl-n"><b>Nilu</b>deconstructed: tortilla+mince+hummus</div></div>
+    <details><summary>swap</summary><p>🍔 Hamburguesa + avocado + salad</p></details>
+  </div>
+</section>
+<section id="w3d6" class="">
+  <div class="daylabel">Sat</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Pancakes + honey + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + fruit <span class="kc">540</span></div><div class="plate pl-d"><b>Darya</b>1–2, light honey</div><div class="plate pl-n"><b>Nilu</b>½ in strips, tiny honey</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese pancakes (cottage cheese + eggs + oats, blended)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Watermelon + mixed nuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + nuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>bowl + nuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>cubes + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft cubes 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🥒 Toast + hummus + cucumber sticks</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍗</span><span class="mname">Andre chicken vegi</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g chicken + veg <span class="kc">660</span></div><div class="plate pl-s"><b>Saioa</b>150g chicken + veg <span class="kc">530</span></div><div class="plate pl-d"><b>Darya</b>chicken pieces + veg</div><div class="plate pl-n"><b>Nilu</b>shredded chicken + soft veg</div></div>
+    <details><summary>swap</summary><p>🍗 Iranian chicken with rice</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍪</span><span class="mname">Fruit + yogurt / homemade cookie</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>yogurt + fruit <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>same <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>1–2 banana-oat cookies 🎉</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Persian dried-fruit board: dates, apricots, walnuts</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">SALMON + green salad</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>180g fillet + salad <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>140g fillet + salad <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small fillet, flaked</div><div class="plate pl-n"><b>Nilu</b>flaked salmon + soft salad</div></div>
+    <details><summary>swap</summary><p>🍕 Home pizza — move salmon to Sunday that week</p></details>
+  </div>
+</section></div>
+</div>
+
+<div class="weekpanel " id="week4">
+  <nav class="daynav"><button data-w="4" data-tab="w4d0" class="active">Sun</button><button data-w="4" data-tab="w4d1" class="">Mon <span class='t'>GYM</span></button><button data-w="4" data-tab="w4d2" class="">Tue</button><button data-w="4" data-tab="w4d3" class="">Wed <span class='t'>GYM</span></button><button data-w="4" data-tab="w4d4" class="">Thu</button><button data-w="4" data-tab="w4d5" class="">Fri <span class='t'>GYM</span></button><button data-w="4" data-tab="w4d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="w4d0" class="active">
+  <div class="daylabel">Sun</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Crêpes + fruit + yogurt</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt + banana <span class="kc">600</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + yogurt + fruit <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1–2, fruit she picks</div><div class="plate pl-n"><b>Nilu</b>½ in strips + banana</div></div>
+    <details><summary>swap</summary><p>🥞 Cottage cheese pancakes: blend cottage cheese + eggs + oats. 10 min, protein bomb, soft for Nilu</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>1 fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 walnuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft fruit only 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Whole-grain toast + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🌭</span><span class="mname">Sausages + salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2–3 sausages + salad <span class="kc">600</span></div><div class="plate pl-s"><b>Saioa</b>2 sausages + salad <span class="kc">470</span></div><div class="plate pl-d"><b>Darya</b>1 sausage sliced lengthwise + salad</div><div class="plate pl-n"><b>Nilu</b>sausage quartered lengthwise, never coins</div></div>
+    <details><summary>swap</summary><p>🫘 Alubias blancas con verdura</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍎</span><span class="mname">Yogurt + apple</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + apple <span class="kc">220</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>natural yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese (requesón) + fruit — like yogurt, more protein, less sour</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍜</span><span class="mname">Ashe reshteh (noodle-legume soup)</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl + bread <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>bowl + bread <span class="kc">420</span></div><div class="plate pl-d"><b>Darya</b>small bowl, noodles cut short</div><div class="plate pl-n"><b>Nilu</b>blended or well mashed</div></div>
+    <details><summary>swap</summary><p>🍲 Lentil soup + bread</p></details>
+  </div>
+</section>
+<section id="w4d1" class="">
+  <div class="daylabel">Mon <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥣</span><span class="mname">Oatmeal + banana + apple</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g oats + fruit <span class="kc">520</span></div><div class="plate pl-s"><b>Saioa</b>60g oats + fruit <span class="kc">420</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>soft oats + mashed banana</div></div>
+    <details><summary>swap</summary><p>🥣 Overnight oats in orange juice (soak the night before!)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Fruit + almonds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 10 almonds <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 6 almonds <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed almonds</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍛</span><span class="mname">Persian rice with meat & vegetables</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>rice + 150g meat <span class="kc">720</span></div><div class="plate pl-s"><b>Saioa</b>less rice + meat <span class="kc">560</span></div><div class="plate pl-d"><b>Darya</b>rice + meat cut small</div><div class="plate pl-n"><b>Nilu</b>rice + meat shredded, veg mashed</div></div>
+    <details><summary>swap</summary><p>🥕 Havij Polo + chicken</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + dates</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + 2 dates <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + 1–2 dates <span class="kc">190</span></div><div class="plate pl-d"><b>Darya</b>yogurt + ½ date chopped</div><div class="plate pl-n"><b>Nilu</b>yogurt + fruit 🚫dates</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍆</span><span class="mname">Mirza ghasemi + bread</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big + 1 extra egg + walnuts <span class="kc">620</span></div><div class="plate pl-s"><b>Saioa</b>normal + yogurt <span class="kc">480</span></div><div class="plate pl-d"><b>Darya</b>spread on bread</div><div class="plate pl-n"><b>Nilu</b>mashed spoonfuls</div></div>
+    <details><summary>swap</summary><p>🍳 Green pea + jamón + egg + corn</p></details>
+  </div>
+</section>
+<section id="w4d2" class="">
+  <div class="daylabel">Tue</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg + ½ avo <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk on soft bread</div></div>
+    <details><summary>swap</summary><p>🧀 Same toast + layer of cottage cheese under the avocado</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Melon/watermelon + seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + pumpkin seeds <span class="kc">180</span></div><div class="plate pl-s"><b>Saioa</b>bowl + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>cubes</div><div class="plate pl-n"><b>Nilu</b>small soft cubes 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍌 Banana + raisins (chopped Darya, 🚫 Nilu)</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🐔</span><span class="mname">Gallito (roasted chicken pieces)</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g chicken + salad <span class="kc">650</span></div><div class="plate pl-s"><b>Saioa</b>150g chicken + salad <span class="kc">520</span></div><div class="plate pl-d"><b>Darya</b>chicken pieces + salad</div><div class="plate pl-n"><b>Nilu</b>shredded chicken + soft salad</div></div>
+    <details><summary>swap</summary><p>🍗 Chicken wing + salad</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🥪</span><span class="mname">Bread + fresh cheese + tomato</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bocadillito + olive oil <span class="kc">250</span></div><div class="plate pl-s"><b>Saioa</b>small bocadillito <span class="kc">200</span></div><div class="plate pl-d"><b>Darya</b>half, in triangles</div><div class="plate pl-n"><b>Nilu</b>soft bread + cheese</div></div>
+    <details><summary>swap</summary><p>🥒 Cucumber rounds topped with cottage cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍜</span><span class="mname">Bacalau soup + bread</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big bowl, extra cod <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>bowl <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>cooled, cod flaked</div><div class="plate pl-n"><b>Nilu</b>blended ⚠️debone</div></div>
+    <details><summary>swap</summary><p>🎃 Pumpkin soup + seeds + fresh cheese</p></details>
+  </div>
+</section>
+<section id="w4d3" class="">
+  <div class="daylabel">Wed <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🍊</span><span class="mname">Overnight oats (OJ) + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>80g + Greek yogurt <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small bowl</div><div class="plate pl-n"><b>Nilu</b>extra-soft + mashed fruit</div></div>
+    <details><summary>swap</summary><p>🥣 Regular oatmeal + milk + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + dried apricots</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>apple + 3 apricots <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 2 apricots <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit + 1 chopped</div><div class="plate pl-n"><b>Nilu</b>fresh soft fruit only</div></div>
+    <details><summary>swap</summary><p>🥛 Yogurt + crushed walnuts</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🧆</span><span class="mname">Almondigas (meatballs)</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>6–7 meatballs + bread <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>5 meatballs + bread <span class="kc">490</span></div><div class="plate pl-d"><b>Darya</b>3, cut small</div><div class="plate pl-n"><b>Nilu</b>mashed meatball + softened bread</div></div>
+    <details><summary>swap</summary><p>🍝 Lasaña</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Banana + nut butter</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>banana + 1 tbsp <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>banana + thin spread <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>slices, thin spread</div><div class="plate pl-n"><b>Nilu</b>very thin layer only ⚠️</div></div>
+    <details><summary>swap</summary><p>🧀 Fruit + fresh cheese</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🫘</span><span class="mname">Chickpea-spinach + bread</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>big + olive oil <span class="kc">540</span></div><div class="plate pl-s"><b>Saioa</b>normal <span class="kc">440</span></div><div class="plate pl-d"><b>Darya</b>small + bread to dip</div><div class="plate pl-n"><b>Nilu</b>chickpeas mashed, spinach fine</div></div>
+    <details><summary>swap</summary><p>🍳 Tortilla de patata + salad</p></details>
+  </div>
+</section>
+<section id="w4d4" class="">
+  <div class="daylabel">Thu</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥛</span><span class="mname">Yogurt + oats + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>70g oats + Greek yogurt <span class="kc">500</span></div><div class="plate pl-s"><b>Saioa</b>60g + yogurt <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>yogurt bowl + fruit</div><div class="plate pl-n"><b>Nilu</b>full-fat yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🥑 Avocado egg toast</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍐</span><span class="mname">Pear + pumpkin seeds</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>pear + handful seeds <span class="kc">190</span></div><div class="plate pl-s"><b>Saioa</b>fruit + seeds <span class="kc">150</span></div><div class="plate pl-d"><b>Darya</b>fruit, seeds if chews well</div><div class="plate pl-n"><b>Nilu</b>soft pear 🚫seeds</div></div>
+    <details><summary>swap</summary><p>🍞 Toast + hummus</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍕</span><span class="mname">Home pizza</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2–3 slices + salad <span class="kc">650</span></div><div class="plate pl-s"><b>Saioa</b>2 slices + salad <span class="kc">500</span></div><div class="plate pl-d"><b>Darya</b>1 slice, cut small</div><div class="plate pl-n"><b>Nilu</b>cheese+toppings mashed onto bread base</div></div>
+    <details><summary>swap</summary><p>🎃 Pumpkin soup + seeds + cheese</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍇</span><span class="mname">Yogurt + grapes</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + grapes <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>grapes halved lengthwise</div><div class="plate pl-n"><b>Nilu</b>grapes quartered ⚠️</div></div>
+    <details><summary>swap</summary><p>🍪 Banana-oat cookies (mashed banana + oats, 20min 180°C)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍋</span><span class="mname">Turkey with lemon + couscous</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>150g turkey + couscous <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>120g turkey <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>strips + couscous</div><div class="plate pl-n"><b>Nilu</b>shredded + soft couscous</div></div>
+    <details><summary>swap</summary><p>🍝 Pasta + cottage-carrot sauce</p></details>
+  </div>
+</section>
+<section id="w4d5" class="">
+  <div class="daylabel">Fri <span class="train">GYM</span></div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥑</span><span class="mname">Avocado egg toast</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>2 toast + 2 egg <span class="kc">550</span></div><div class="plate pl-s"><b>Saioa</b>1–2 toast + 1 egg <span class="kc">430</span></div><div class="plate pl-d"><b>Darya</b>1 toast in strips</div><div class="plate pl-n"><b>Nilu</b>mashed avo + yolk</div></div>
+    <details><summary>swap</summary><p>🥣 Oatmeal + fruit</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍑</span><span class="mname">Fruit + walnuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>fruit + 6 walnuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>fruit + 4 <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>fruit + crushed</div><div class="plate pl-n"><b>Nilu</b>soft fruit 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🍈 Melon + fresh cheese</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🥦</span><span class="mname">Menestra de verdura + chicken</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>veg stew + 150g chicken <span class="kc">700</span></div><div class="plate pl-s"><b>Saioa</b>stew + 120g chicken <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>veg + shredded chicken</div><div class="plate pl-n"><b>Nilu</b>veg mashed + fine chicken</div></div>
+    <details><summary>swap</summary><p>🥕 Havij Polo + chicken</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍌</span><span class="mname">Yogurt + banana</span><span class="mtime">pre-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>Greek yogurt + banana <span class="kc">230</span></div><div class="plate pl-s"><b>Saioa</b>yogurt + fruit <span class="kc">180</span></div><div class="plate pl-d"><b>Darya</b>yogurt + fruit</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Dried fruit + almonds (adults + Darya adapted)</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🍔</span><span class="mname">Hamburguesa + avocado + salad</span><span class="mtime">post-gym</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>1 burger + avocado + salad <span class="kc">680</span></div><div class="plate pl-s"><b>Saioa</b>1 burger + avocado <span class="kc">530</span></div><div class="plate pl-d"><b>Darya</b>burger cut small + avocado</div><div class="plate pl-n"><b>Nilu</b>crumbled patty + mashed avocado</div></div>
+    <details><summary>swap</summary><p>🌮 Tako</p></details>
+  </div>
+</section>
+<section id="w4d6" class="">
+  <div class="daylabel">Sat</div>
+  <div class="meal m-des">
+    <div class="mhead"><span class="mico">🥞</span><span class="mname">Pancakes + honey + fruit</span><span class="mtime">9:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>3 + yogurt <span class="kc">640</span></div><div class="plate pl-s"><b>Saioa</b>2–3 + fruit <span class="kc">540</span></div><div class="plate pl-d"><b>Darya</b>1–2, light honey</div><div class="plate pl-n"><b>Nilu</b>½ in strips, tiny honey</div></div>
+    <details><summary>swap</summary><p>🧀 Cottage cheese pancakes (cottage cheese + eggs + oats, blended)</p></details>
+  </div>
+  <div class="meal m-alm">
+    <div class="mhead"><span class="mico">🍉</span><span class="mname">Watermelon + mixed nuts</span><span class="mtime">11:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>bowl + nuts <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>bowl + nuts <span class="kc">160</span></div><div class="plate pl-d"><b>Darya</b>cubes + crushed nuts</div><div class="plate pl-n"><b>Nilu</b>soft cubes 🚫nuts</div></div>
+    <details><summary>swap</summary><p>🥒 Toast + hummus + cucumber sticks</p></details>
+  </div>
+  <div class="meal m-com">
+    <div class="mhead"><span class="mico">🍗</span><span class="mname">Iranian chicken + rice + salad</span><span class="mtime">14:00</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>200g chicken <span class="kc">680</span></div><div class="plate pl-s"><b>Saioa</b>150g chicken <span class="kc">550</span></div><div class="plate pl-d"><b>Darya</b>pieces + rice</div><div class="plate pl-n"><b>Nilu</b>shredded + soft rice + yogurt</div></div>
+    <details><summary>swap</summary><p>🧆 Albóndigas</p></details>
+  </div>
+  <div class="meal m-mer">
+    <div class="mhead"><span class="mico">🍪</span><span class="mname">Fruit + yogurt / homemade cookie</span><span class="mtime">17:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>yogurt + fruit <span class="kc">200</span></div><div class="plate pl-s"><b>Saioa</b>same <span class="kc">170</span></div><div class="plate pl-d"><b>Darya</b>1–2 banana-oat cookies 🎉</div><div class="plate pl-n"><b>Nilu</b>yogurt + mash</div></div>
+    <details><summary>swap</summary><p>🌰 Persian dried-fruit board: dates, apricots, walnuts</p></details>
+  </div>
+  <div class="meal m-cen">
+    <div class="mhead"><span class="mico">🐟</span><span class="mname">SALMON + oven vegetables</span><span class="mtime">20:30</span></div>
+    <div class="plates"><div class="plate pl-a"><b>Alireza</b>180g fillet + veg <span class="kc">560</span></div><div class="plate pl-s"><b>Saioa</b>140g fillet + veg <span class="kc">450</span></div><div class="plate pl-d"><b>Darya</b>small fillet, flaked</div><div class="plate pl-n"><b>Nilu</b>flaked salmon + soft veg</div></div>
+    <details><summary>swap</summary><p>🍕 Home pizza — move salmon to Sunday that week</p></details>
+  </div>
+</section></div>
+</div>
+  
+<div class="weekpanel" id="weeksafety">
+  <div class="safety">
+    <h3>⚠️ Nilu (1) — always</h3>
+    <ul>
+      <li>🚫 whole nuts, seeds, dates, raisins, whole grapes</li>
+      <li>🍇 grapes → quartered · 🌭 sausage → lengthwise strips</li>
+      <li>🐟 fish → flake twice for bones</li>
+      <li>🧂 take her portion out BEFORE salting</li>
+    </ul>
+  </div>
+  <div class="safety">
+    <h3>⚠️ Darya (5)</h3>
+    <ul>
+      <li>🥜 nuts crushed/laminated until ~5</li>
+      <li>🍇 grapes halved lengthwise</li>
+    </ul>
+  </div>
+  <div class="safety">
+    <h3>💪 Adults</h3>
+    <ul>
+      <li>Alireza: gym days eat MORE (top of range) — Mon/Wed/Fri</li>
+      <li>Saioa nursing: +1 snack (~200 kcal)</li>
+      <li>💧 Water only, all 5 meals</li>
+      <li>⚖️ Weigh weekly, judge the month not the day</li>
+      <li>🔁 4-week rotation repeats all year — Week1→2→3→4→1...</li>
+    </ul>
+  </div>
+</div>
+</div>
+
+
+<div id="view-shop">
+  <div id="progress">0 ✓</div>
+  <div class="group"><h3><span class="gi">🔁</span>Daily Rhythm staples (buy every week, all year)</h3><label><input type="checkbox"><span>Oats (avena)</span></label><label><input type="checkbox"><span>Milk</span></label><label><input type="checkbox"><span>Bananas</span></label><label><input type="checkbox"><span>Apples</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Avocados</span></label><label><input type="checkbox"><span>Whole-grain bread</span></label><label><input type="checkbox"><span>Greek yogurt</span></label><label><input type="checkbox"><span>Natural yogurt</span></label><label><input type="checkbox"><span>Cottage cheese (requesón)</span></label><label><input type="checkbox"><span>Walnuts</span></label><label><input type="checkbox"><span>Almonds</span></label><label><input type="checkbox"><span>Pumpkin seeds</span></label><label><input type="checkbox"><span>Honey</span></label><label><input type="checkbox"><span>Dates</span></label><label><input type="checkbox"><span>Dried apricots</span></label><label><input type="checkbox"><span>Seasonal fruit (peach/pear/melon/watermelon/grapes)</span></label><label><input type="checkbox"><span>Orange juice</span></label><label><input type="checkbox"><span>Hummus</span></label></div>
+  <nav id="sweeknav"><button class="wknav active" data-week="1">Week 1</button><button class="wknav " data-week="2">Week 2</button><button class="wknav " data-week="3">Week 3</button><button class="wknav " data-week="4">Week 4</button></nav>
+  
+<div class="weekpanel active" id="sweek1">
+  <nav class="daynav"><button data-tab="sw1d0" class="active">Sun</button><button data-tab="sw1d1" class="">Mon</button><button data-tab="sw1d2" class="">Tue</button><button data-tab="sw1d3" class="">Wed</button><button data-tab="sw1d4" class="">Thu</button><button data-tab="sw1d5" class="">Fri</button><button data-tab="sw1d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="sw1d0" class="active"><div class="daylabel">Sun</div><div class="group"><h3><span class="gi">🛒</span>Tuna-egg-potato salad + white beans + Lentil soup + bread</h3><label><input type="checkbox"><span>Tuna cans (3)</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Potatoes</span></label><label><input type="checkbox"><span>White beans (jar)</span></label><label><input type="checkbox"><span>Lettuce + salad veg</span></label><label><input type="checkbox"><span>Olive oil</span></label><label><input type="checkbox"><span>Lentils</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Carrot</span></label></div></section><section id="sw1d1" class=""><div class="daylabel">Mon</div><div class="group"><h3><span class="gi">🛒</span>Lentils + rice + meat + Shirazi salad + Chickpea-spinach + bread</h3><label><input type="checkbox"><span>Lentils</span></label><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Red meat (~400g)</span></label><label><input type="checkbox"><span>Cucumber</span></label><label><input type="checkbox"><span>Tomato</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Eggplants (2–3)</span></label><label><input type="checkbox"><span>Garlic</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Walnuts</span></label></div></section><section id="sw1d2" class=""><div class="daylabel">Tue</div><div class="group"><h3><span class="gi">🛒</span>Vainas + merluza + potato + Mirza ghasemi + bread</h3><label><input type="checkbox"><span>Hake / merluza (~600g)</span></label><label><input type="checkbox"><span>Green beans (vainas)</span></label><label><input type="checkbox"><span>Potatoes</span></label><label><input type="checkbox"><span>Chickpeas (jar)</span></label><label><input type="checkbox"><span>Spinach</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Garlic</span></label></div></section><section id="sw1d3" class=""><div class="daylabel">Wed</div><div class="group"><h3><span class="gi">🛒</span>Dolme acelga + yogurt + Caballa omelette + oven veg</h3><label><input type="checkbox"><span>Chard leaves (acelga)</span></label><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Minced meat</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Yogurt</span></label><label><input type="checkbox"><span>Mackerel cans (caballa)</span></label><label><input type="checkbox"><span>Eggs (5–6)</span></label><label><input type="checkbox"><span>Zucchini</span></label><label><input type="checkbox"><span>Peppers</span></label></div></section><section id="sw1d4" class=""><div class="daylabel">Thu</div><div class="group"><h3><span class="gi">🛒</span>Bacalau soup + bread + Turkey lemon + couscous + zucchini</h3><label><input type="checkbox"><span>Cod / bacalao (~500g)</span></label><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Potatoes</span></label><label><input type="checkbox"><span>Peppers</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Turkey (~500g)</span></label><label><input type="checkbox"><span>Lemon</span></label><label><input type="checkbox"><span>Couscous</span></label><label><input type="checkbox"><span>Zucchini</span></label><label><input type="checkbox"><span>Carrots</span></label></div></section><section id="sw1d5" class=""><div class="daylabel">Fri</div><div class="group"><h3><span class="gi">🛒</span>Havij Polo + chicken + yogurt + Tako</h3><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Carrots (lots)</span></label><label><input type="checkbox"><span>Chicken (~600g)</span></label><label><input type="checkbox"><span>Yogurt</span></label><label><input type="checkbox"><span>Tortillas</span></label><label><input type="checkbox"><span>Minced meat (~500g)</span></label><label><input type="checkbox"><span>Corn</span></label><label><input type="checkbox"><span>Hummus / chickpeas</span></label></div></section><section id="sw1d6" class=""><div class="daylabel">Sat</div><div class="group"><h3><span class="gi">🛒</span>Iranian chicken + rice + salad + SALMON + broccoli-zucchini purée</h3><label><input type="checkbox"><span>Chicken (~700g)</span></label><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Yogurt</span></label><label><input type="checkbox"><span>Tomatoes</span></label><label><input type="checkbox"><span>Salad veg</span></label><label><input type="checkbox"><span>Salmon fillets (~500g)</span></label><label><input type="checkbox"><span>Broccoli</span></label><label><input type="checkbox"><span>Zucchini</span></label></div></section></div>
+</div>
+<div class="weekpanel " id="sweek2">
+  <nav class="daynav"><button data-tab="sw2d0" class="">Sun</button><button data-tab="sw2d1" class="">Mon</button><button data-tab="sw2d2" class="">Tue</button><button data-tab="sw2d3" class="">Wed</button><button data-tab="sw2d4" class="">Thu</button><button data-tab="sw2d5" class="">Fri</button><button data-tab="sw2d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="sw2d0" class=""><div class="daylabel">Sun</div><div class="group"><h3><span class="gi">🛒</span>Alubias blancas con verdura + Turkey avocado salad</h3><label><input type="checkbox"><span>White beans (jar, alubias)</span></label><label><input type="checkbox"><span>Mixed vegetables (carrot/leek/potato)</span></label><label><input type="checkbox"><span>Turkey (~400g)</span></label><label><input type="checkbox"><span>Avocados</span></label></div></section><section id="sw2d1" class=""><div class="daylabel">Mon</div><div class="group"><h3><span class="gi">🛒</span>Menestra de verdura + chicken + Green pea + jamón + egg + corn</h3><label><input type="checkbox"><span>Mixed vegetable stew base</span></label><label><input type="checkbox"><span>Chicken (~600g)</span></label><label><input type="checkbox"><span>Green peas</span></label><label><input type="checkbox"><span>Jamón / ham</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Corn</span></label></div></section><section id="sw2d2" class=""><div class="daylabel">Tue</div><div class="group"><h3><span class="gi">🛒</span>Verdura + merluza + Tortilla de patata + salad</h3><label><input type="checkbox"><span>Hake / merluza</span></label><label><input type="checkbox"><span>Mixed vegetables</span></label><label><input type="checkbox"><span>Potatoes (for tortilla)</span></label><label><input type="checkbox"><span>Eggs (6)</span></label></div></section><section id="sw2d3" class=""><div class="daylabel">Wed</div><div class="group"><h3><span class="gi">🛒</span>Red lentil + Kotlet + avocado salad</h3><label><input type="checkbox"><span>Red lentils</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Beef patties / kotlet mix</span></label><label><input type="checkbox"><span>Avocados</span></label></div></section><section id="sw2d4" class=""><div class="daylabel">Thu</div><div class="group"><h3><span class="gi">🛒</span>Sweet potato with beans + Turkey with lemon + couscous</h3><label><input type="checkbox"><span>Sweet potatoes</span></label><label><input type="checkbox"><span>White beans (jar)</span></label><label><input type="checkbox"><span>Turkey (~400g)</span></label><label><input type="checkbox"><span>Couscous</span></label></div></section><section id="sw2d5" class=""><div class="daylabel">Fri</div><div class="group"><h3><span class="gi">🛒</span>Chicken wing + salad + Albóndigas</h3><label><input type="checkbox"><span>Chicken wings (~1kg)</span></label><label><input type="checkbox"><span>Salad veg</span></label><label><input type="checkbox"><span>Minced meat for meatballs</span></label><label><input type="checkbox"><span>Bread</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Tomato</span></label></div></section><section id="sw2d6" class=""><div class="daylabel">Sat</div><div class="group"><h3><span class="gi">🛒</span>Pisto + egg + SALMON + roasted vegetables</h3><label><input type="checkbox"><span>Zucchini/peppers/tomato/onion (pisto mix)</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Salmon fillets (~500g)</span></label><label><input type="checkbox"><span>Mixed roasting vegetables</span></label></div></section></div>
+</div>
+<div class="weekpanel " id="sweek3">
+  <nav class="daynav"><button data-tab="sw3d0" class="">Sun</button><button data-tab="sw3d1" class="">Mon</button><button data-tab="sw3d2" class="">Tue</button><button data-tab="sw3d3" class="">Wed</button><button data-tab="sw3d4" class="">Thu</button><button data-tab="sw3d5" class="">Fri</button><button data-tab="sw3d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="sw3d0" class=""><div class="daylabel">Sun</div><div class="group"><h3><span class="gi">🛒</span>Cheakpea salad + Ashe delako (meat+potato+white beans)</h3><label><input type="checkbox"><span>Chickpeas (jar)</span></label><label><input type="checkbox"><span>Salad veg</span></label><label><input type="checkbox"><span>Meat for ashe (~300g)</span></label><label><input type="checkbox"><span>Potato</span></label><label><input type="checkbox"><span>White beans (jar)</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Tomato</span></label></div></section><section id="sw3d1" class=""><div class="daylabel">Mon</div><div class="group"><h3><span class="gi">🛒</span>Burger + salad + Crema de espinacas + egg</h3><label><input type="checkbox"><span>Beef patties (burger)</span></label><label><input type="checkbox"><span>Bread rolls</span></label><label><input type="checkbox"><span>Salad veg</span></label><label><input type="checkbox"><span>Spinach</span></label><label><input type="checkbox"><span>Eggs</span></label></div></section><section id="sw3d2" class=""><div class="daylabel">Tue</div><div class="group"><h3><span class="gi">🛒</span>Vainas + lubina + Chickpea-spinach + bread</h3><label><input type="checkbox"><span>Sea bass / lubina</span></label><label><input type="checkbox"><span>Green beans (vainas)</span></label><label><input type="checkbox"><span>Chickpeas (jar)</span></label><label><input type="checkbox"><span>Spinach</span></label></div></section><section id="sw3d3" class=""><div class="daylabel">Wed</div><div class="group"><h3><span class="gi">🛒</span>Lasaña + Caballa omelette + oven veg</h3><label><input type="checkbox"><span>Lasagna sheets</span></label><label><input type="checkbox"><span>Minced meat</span></label><label><input type="checkbox"><span>Tomato sauce</span></label><label><input type="checkbox"><span>Cheese</span></label><label><input type="checkbox"><span>Mackerel cans (caballa)</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Zucchini/peppers</span></label></div></section><section id="sw3d4" class=""><div class="daylabel">Thu</div><div class="group"><h3><span class="gi">🛒</span>Cardo + lomo de cerdo + Green pea soup + corn</h3><label><input type="checkbox"><span>Cardo (or chard) </span></label><label><input type="checkbox"><span>Pork loin (lomo, ~400g)</span></label><label><input type="checkbox"><span>Green peas</span></label><label><input type="checkbox"><span>Corn</span></label></div></section><section id="sw3d5" class=""><div class="daylabel">Fri</div><div class="group"><h3><span class="gi">🛒</span>Pumpkin soup + seeds + fresh cheese + Tako</h3><label><input type="checkbox"><span>Pumpkin</span></label><label><input type="checkbox"><span>Calabaza seeds</span></label><label><input type="checkbox"><span>Fresh cheese</span></label><label><input type="checkbox"><span>Minced meat for tako</span></label><label><input type="checkbox"><span>Tortillas</span></label><label><input type="checkbox"><span>Corn</span></label><label><input type="checkbox"><span>Hummus</span></label></div></section><section id="sw3d6" class=""><div class="daylabel">Sat</div><div class="group"><h3><span class="gi">🛒</span>Andre chicken vegi + SALMON + green salad</h3><label><input type="checkbox"><span>Chicken (~600g)</span></label><label><input type="checkbox"><span>Mixed vegetables</span></label><label><input type="checkbox"><span>Salmon fillets (~500g)</span></label><label><input type="checkbox"><span>Salad veg</span></label></div></section></div>
+</div>
+<div class="weekpanel " id="sweek4">
+  <nav class="daynav"><button data-tab="sw4d0" class="">Sun</button><button data-tab="sw4d1" class="">Mon</button><button data-tab="sw4d2" class="">Tue</button><button data-tab="sw4d3" class="">Wed</button><button data-tab="sw4d4" class="">Thu</button><button data-tab="sw4d5" class="">Fri</button><button data-tab="sw4d6" class="">Sat</button></nav>
+  <div class="dayholder"><section id="sw4d0" class=""><div class="daylabel">Sun</div><div class="group"><h3><span class="gi">🛒</span>Sausages + salad + Ashe reshteh (noodle-legume soup)</h3><label><input type="checkbox"><span>Sausages (~500g)</span></label><label><input type="checkbox"><span>Salad veg</span></label><label><input type="checkbox"><span>Lentils/noodles (reshteh)</span></label><label><input type="checkbox"><span>Herbs (parsley/mint)</span></label></div></section><section id="sw4d1" class=""><div class="daylabel">Mon</div><div class="group"><h3><span class="gi">🛒</span>Persian rice with meat & vegetables + Mirza ghasemi + bread</h3><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Meat (~400g)</span></label><label><input type="checkbox"><span>Carrot</span></label><label><input type="checkbox"><span>Eggplant</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Eggplants (for mirza)</span></label><label><input type="checkbox"><span>Eggs</span></label><label><input type="checkbox"><span>Walnuts</span></label></div></section><section id="sw4d2" class=""><div class="daylabel">Tue</div><div class="group"><h3><span class="gi">🛒</span>Gallito (roasted chicken pieces) + Bacalau soup + bread</h3><label><input type="checkbox"><span>Whole chicken pieces (gallito, ~700g)</span></label><label><input type="checkbox"><span>Salad veg</span></label><label><input type="checkbox"><span>Cod / bacalao (~500g)</span></label><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Peppers</span></label></div></section><section id="sw4d3" class=""><div class="daylabel">Wed</div><div class="group"><h3><span class="gi">🛒</span>Almondigas (meatballs) + Chickpea-spinach + bread</h3><label><input type="checkbox"><span>Minced meat for meatballs</span></label><label><input type="checkbox"><span>Bread</span></label><label><input type="checkbox"><span>Onion</span></label><label><input type="checkbox"><span>Tomato</span></label><label><input type="checkbox"><span>Chickpeas (jar)</span></label><label><input type="checkbox"><span>Spinach</span></label></div></section><section id="sw4d4" class=""><div class="daylabel">Thu</div><div class="group"><h3><span class="gi">🛒</span>Home pizza + Turkey with lemon + couscous</h3><label><input type="checkbox"><span>Pizza dough / base</span></label><label><input type="checkbox"><span>Cheese</span></label><label><input type="checkbox"><span>Toppings (veg/ham)</span></label><label><input type="checkbox"><span>Turkey (~400g)</span></label><label><input type="checkbox"><span>Lemon</span></label><label><input type="checkbox"><span>Couscous</span></label></div></section><section id="sw4d5" class=""><div class="daylabel">Fri</div><div class="group"><h3><span class="gi">🛒</span>Menestra de verdura + chicken + Hamburguesa + avocado + salad</h3><label><input type="checkbox"><span>Mixed vegetable stew base</span></label><label><input type="checkbox"><span>Chicken (~600g)</span></label><label><input type="checkbox"><span>Beef patties (burger)</span></label><label><input type="checkbox"><span>Bread rolls</span></label><label><input type="checkbox"><span>Avocados</span></label></div></section><section id="sw4d6" class=""><div class="daylabel">Sat</div><div class="group"><h3><span class="gi">🛒</span>Iranian chicken + rice + salad + SALMON + oven vegetables</h3><label><input type="checkbox"><span>Chicken (~700g)</span></label><label><input type="checkbox"><span>Rice</span></label><label><input type="checkbox"><span>Yogurt</span></label><label><input type="checkbox"><span>Salmon fillets (~500g)</span></label><label><input type="checkbox"><span>Mixed roasting vegetables</span></label></div></section></div>
+</div>
+</div>
+
+
+<div id="view-cal">
+  <div class="note">Cook <b>Week 1 → 2 → 3 → 4</b>, then start again at Week 1. This table tells you which one applies to any given week, all the way to February 2027.</div>
+  <h3>Jul 2026</h3><table><tr class="calrow today" data-week="1"><td>Jul 05 – Jul 11</td><td><span class="wpill w1">Week 1 →</span></td></tr><tr class="calrow " data-week="2"><td>Jul 12 – Jul 18</td><td><span class="wpill w2">Week 2 →</span></td></tr><tr class="calrow " data-week="3"><td>Jul 19 – Jul 25</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Jul 26 – Aug 01</td><td><span class="wpill w4">Week 4 →</span></td></tr></table><h3>Aug 2026</h3><table><tr class="calrow " data-week="1"><td>Aug 02 – Aug 08</td><td><span class="wpill w1">Week 1 →</span></td></tr><tr class="calrow " data-week="2"><td>Aug 09 – Aug 15</td><td><span class="wpill w2">Week 2 →</span></td></tr><tr class="calrow " data-week="3"><td>Aug 16 – Aug 22</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Aug 23 – Aug 29</td><td><span class="wpill w4">Week 4 →</span></td></tr><tr class="calrow " data-week="1"><td>Aug 30 – Sep 05</td><td><span class="wpill w1">Week 1 →</span></td></tr></table><h3>Sep 2026</h3><table><tr class="calrow " data-week="2"><td>Sep 06 – Sep 12</td><td><span class="wpill w2">Week 2 →</span></td></tr><tr class="calrow " data-week="3"><td>Sep 13 – Sep 19</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Sep 20 – Sep 26</td><td><span class="wpill w4">Week 4 →</span></td></tr><tr class="calrow " data-week="1"><td>Sep 27 – Oct 03</td><td><span class="wpill w1">Week 1 →</span></td></tr></table><h3>Oct 2026</h3><table><tr class="calrow " data-week="2"><td>Oct 04 – Oct 10</td><td><span class="wpill w2">Week 2 →</span></td></tr><tr class="calrow " data-week="3"><td>Oct 11 – Oct 17</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Oct 18 – Oct 24</td><td><span class="wpill w4">Week 4 →</span></td></tr><tr class="calrow " data-week="1"><td>Oct 25 – Oct 31</td><td><span class="wpill w1">Week 1 →</span></td></tr></table><h3>Nov 2026</h3><table><tr class="calrow " data-week="2"><td>Nov 01 – Nov 07</td><td><span class="wpill w2">Week 2 →</span></td></tr><tr class="calrow " data-week="3"><td>Nov 08 – Nov 14</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Nov 15 – Nov 21</td><td><span class="wpill w4">Week 4 →</span></td></tr><tr class="calrow " data-week="1"><td>Nov 22 – Nov 28</td><td><span class="wpill w1">Week 1 →</span></td></tr><tr class="calrow " data-week="2"><td>Nov 29 – Dec 05</td><td><span class="wpill w2">Week 2 →</span></td></tr></table><h3>Dec 2026</h3><table><tr class="calrow " data-week="3"><td>Dec 06 – Dec 12</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Dec 13 – Dec 19</td><td><span class="wpill w4">Week 4 →</span></td></tr><tr class="calrow " data-week="1"><td>Dec 20 – Dec 26</td><td><span class="wpill w1">Week 1 →</span></td></tr><tr class="calrow " data-week="2"><td>Dec 27 – Jan 02</td><td><span class="wpill w2">Week 2 →</span></td></tr></table><h3>Jan 2027</h3><table><tr class="calrow " data-week="3"><td>Jan 03 – Jan 09</td><td><span class="wpill w3">Week 3 →</span></td></tr><tr class="calrow " data-week="4"><td>Jan 10 – Jan 16</td><td><span class="wpill w4">Week 4 →</span></td></tr><tr class="calrow " data-week="1"><td>Jan 17 – Jan 23</td><td><span class="wpill w1">Week 1 →</span></td></tr><tr class="calrow " data-week="2"><td>Jan 24 – Jan 30</td><td><span class="wpill w2">Week 2 →</span></td></tr><tr class="calrow " data-week="3"><td>Jan 31 – Feb 06</td><td><span class="wpill w3">Week 3 →</span></td></tr></table>
+</div>
+
+<script>
+// mode switch
+const mp=document.getElementById('mb-plan'),ms=document.getElementById('mb-shop'),mc=document.getElementById('mb-cal');
+const vp=document.getElementById('view-plan'),vs=document.getElementById('view-shop'),vc=document.getElementById('view-cal');
+function setMode(active){
+  [mp,ms,mc].forEach(b=>b.classList.remove('mact'));
+  [vp,vs,vc].forEach(v=>v.classList.remove('mshow'));
+  active.btn.classList.add('mact'); active.view.classList.add('mshow');
+}
+mp.onclick=()=>setMode({btn:mp,view:vp});
+ms.onclick=()=>setMode({btn:ms,view:vs});
+mc.onclick=()=>setMode({btn:mc,view:vc});
+
+// week nav (plan)
+document.querySelectorAll('#weeknav .wknav').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('#weeknav .wknav').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#view-plan .weekpanel').forEach(p=>p.classList.remove('active'));
+    const target = btn.dataset.week==='safety' ? document.getElementById('weeksafety') : document.getElementById('week'+btn.dataset.week);
+    target.classList.add('active');
+  };
+});
+// week nav (shop)
+document.querySelectorAll('#sweeknav .wknav').forEach(btn=>{
+  btn.onclick=()=>{
+    document.querySelectorAll('#sweeknav .wknav').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#view-shop .weekpanel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('sweek'+btn.dataset.week).classList.add('active');
+  };
+});
+// day tabs (delegate, works for all weeks in both modes)
+document.querySelectorAll('.daynav').forEach(nav=>{
+  nav.querySelectorAll('button').forEach(btn=>{
+    btn.onclick=()=>{
+      nav.querySelectorAll('button').forEach(b=>b.classList.remove('active'));
+      btn.classList.add('active');
+      const holder = nav.nextElementSibling;
+      holder.querySelectorAll('section').forEach(s=>s.classList.remove('active'));
+      document.getElementById(btn.dataset.tab).classList.add('active');
+    };
+  });
+});
+// checkbox counter
+const boxes=document.querySelectorAll('#view-shop input[type=checkbox]'),prog=document.getElementById('progress');
+function upd(){prog.textContent=[...boxes].filter(c=>c.checked).length+' / '+boxes.length+' ✓';}
+boxes.forEach(c=>c.addEventListener('change',upd));
+upd();
+
+// calendar rows jump straight to that week's plan
+document.querySelectorAll('#view-cal tr.calrow').forEach(row=>{
+  row.onclick=()=>{
+    const w = row.dataset.week;
+    setMode({btn:mp,view:vp});
+    document.querySelectorAll('#weeknav .wknav').forEach(b=>b.classList.remove('active'));
+    document.querySelector('#weeknav .wknav[data-week="'+w+'"]').classList.add('active');
+    document.querySelectorAll('#view-plan .weekpanel').forEach(p=>p.classList.remove('active'));
+    document.getElementById('week'+w).classList.add('active');
+    window.scrollTo(0,0);
+  };
+});
+</script>
+</body>
+</html>
