@@ -87,6 +87,55 @@ input:checked + span{text-decoration:line-through;color:#999;}
 .wpill{display:inline-block;padding:3px 10px;border-radius:12px;font-size:0.72rem;font-weight:800;color:#FFF;}
 .w1{background:#E53935;} .w2{background:#FF6D00;} .w3{background:#1B5E20;} .w4{background:#0D47A1;}
 .note{background:#FFFEF0;border-left:5px solid #FF6D00;padding:12px 14px;border-radius:6px;font-size:0.85rem;margin-bottom:6px;}
+
+/* ============ DESKTOP / LAPTOP LAYOUT ============ */
+@media (min-width: 860px) {
+  body{background:#EDEDED;}
+
+  #modebar{max-width:1100px;margin:0 auto;border-radius:0 0 12px 12px;overflow:hidden;}
+  #modebar button{font-size:1.05rem;padding:18px 10px;}
+
+  #weeknav,#sweeknav{max-width:1100px;margin:0 auto;top:56px;}
+  .wknav{font-size:0.95rem;padding:14px 10px;}
+
+  .daynav{max-width:1100px;margin:0 auto;top:100px;justify-content:center;}
+  .daynav button{flex:0 1 120px;font-size:0.88rem;padding:12px 8px;}
+
+  .dayholder section{
+    max-width:1100px;
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:14px 18px;
+    padding:20px 3vw 50px;
+  }
+  .dayholder section .daylabel{grid-column:1 / -1;font-size:1.2rem;margin-top:4px;}
+  .dayholder section .meal{margin:0;}
+  /* dinner card spans full width to feel like the "main event" */
+  .dayholder section .meal.m-cen{grid-column:1 / -1;}
+
+  .plates{grid-template-columns:repeat(4,1fr);}
+  .plate{font-size:0.82rem;padding:9px 12px;}
+  .mname{font-size:1.05rem;}
+
+  .safety{max-width:1100px;display:inline-block;width:calc(33% - 20px);vertical-align:top;margin:10px 10px;}
+
+  /* shopping */
+  #view-shop{max-width:1100px;margin:0 auto;}
+  .group{max-width:none;}
+  .group label{display:inline-flex;width:calc(33% - 10px);margin-right:8px;}
+  #sweeknav{margin-top:0;}
+
+  /* calendar */
+  #view-cal{max-width:1100px;padding:20px 3vw 50px;column-count:2;column-gap:24px;}
+  #view-cal h3, #view-cal table{break-inside:avoid;margin-bottom:16px;}
+  #view-cal .note{column-span:all;margin-bottom:20px;}
+}
+
+@media (min-width: 1300px) {
+  .dayholder section{grid-template-columns:1fr 1fr 1fr;max-width:1300px;}
+  .dayholder section .meal.m-cen{grid-column:auto;}
+  #modebar,#weeknav,#sweeknav,.daynav,#view-shop,#view-cal{max-width:1300px;}
+}
 </style>
 </head>
 <body>
